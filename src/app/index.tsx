@@ -1,61 +1,29 @@
 import apiClient from "@/constants/apiClient";
+import { Station } from "@/constants/types";
+import { useRadioStore } from "@/store";
 import { useAudioPlayer } from "expo-audio";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Button, FlatList, Image, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-interface Station {
-  bitrate: number,
-  changeuuid: string,
-  clickcount: number,
-  clicktimestamp: string,
-  clicktimestamp_iso8601: string,
-  clicktrend: number,
-  codec: string,
-  country: string,
-  countrycode: string,
-  favicon: string,
-  geo_distance: any,
-  geo_lat: any,
-  geo_long: any,
-  has_extended_info: boolean,
-  hls: number,
-  homepage: string,
-  iso_3166_2: string,
-  language: string,
-  languagecodes: string,
-  lastchangetime: string,
-  lastchangetime_iso8601: string,
-  lastcheckok: number,
-  lastcheckoktime: string,
-  lastcheckoktime_iso8601: string,
-  lastchecktime: string,
-  lastchecktime_iso8601: string,
-  lastlocalchecktime: string,
-  lastlocalchecktime_iso8601: string,
-  name: string,
-  serveruuid: any,
-  ssl_error: number,
-  state: string,
-  stationuuid: string,
-  tags: string,
-  url: string,
-  url_resolved: string,
-  votes: number
-}
-
 export default function Stations() {
   const [isLoading, setIsLoading] = useState(false);
-  const [stations, setStations] = useState<Station[]>([]);
-  const [selectedStation, setSelectedStation] = useState<Station | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+
+  const stationsFromStore = useRadioStore(state => state.stations)
+  const setStationsToStore = useRadioStore(state => state.setStations);
+  const selectedStationFromStore = useRadioStore(state => state.selectedStation)
+  const setSelectedStationFromStore = useRadioStore(state => state.setSelectedStation);
+  const isPlayingFromStore = useRadioStore(state => state.isPlaying);
+  const setIsPlayingFromStore = useRadioStore(state => state.setIsPlaying);
 
   const fetchStations = useCallback(async () => {
     try {
       setIsLoading(true);
+      if (stationsFromStore && stationsFromStore?.length > 0) {
+        return;
+      }
       const response = await apiClient.get('http://de1.api.radio-browser.info/json/stations/bycountrycodeexact/KE');
-      setStations(response);
-      console.log("response", response);
+      setStationsToStore(response);
     } catch (error) {
       console.log(error);
     } finally {
@@ -67,6 +35,8 @@ export default function Stations() {
     fetchStations();
   }, []);
 
+
+
   return (
     <SafeAreaView>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -75,17 +45,17 @@ export default function Stations() {
         <Button title="Refresh" onPress={fetchStations} />
       </View>
       <FlatList
-        data={stations}
+        data={stationsFromStore}
         renderItem={({ item }) => (
-          <StationCard station={item} setSelectedStation={setSelectedStation} isPlaying={isPlaying} setIsPlaying={setIsPlaying} />
+          <StationCard station={item} setSelectedStation={setSelectedStationFromStore} isPlaying={isPlayingFromStore} setIsPlaying={setIsPlayingFromStore} />
         )}
         keyExtractor={(item) => item.stationuuid}
       />
 
       {/* Mini Player */}
 
-      {selectedStation && (
-        <MiniPlayer station={selectedStation} isPlaying={isPlaying} setIsPlaying={setIsPlaying} />
+      {selectedStationFromStore && (
+        <MiniPlayer station={selectedStationFromStore} isPlaying={isPlayingFromStore} setIsPlaying={setIsPlayingFromStore} />
       )}
     </SafeAreaView>
   )
@@ -125,11 +95,11 @@ const MiniPlayer = ({ station, isPlaying, setIsPlaying }: { station: Station, is
     setIsPlaying(!isPlaying);
   }
   return (
-    <View style={{ position: 'absolute', height: 100, bottom: 40, left: 10, right: 10, backgroundColor: 'black', padding: 20, borderRadius: 16, flexDirection: 'row', alignItems: 'start', gap: 10 }}>
+    <View style={{ position: 'absolute', height: 100, bottom: 40, left: 10, right: 10, backgroundColor: 'black', padding: 20, borderRadius: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
       <Image source={{ uri: station?.favicon }} style={{ width: 50, height: 50 }} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: 'white' }}>{station?.name}</Text>
-        <Text style={{ color: 'white', fontSize: 12 }}>{station?.tags}</Text>
+        <Text style={{ color: 'white', fontSize: 12 }} numberOfLines={1}>{station?.tags}</Text>
         {isPlaying && <Text style={{ color: 'white', fontSize: 12 }}>Playing...</Text>}
       </View>
       <TouchableOpacity
