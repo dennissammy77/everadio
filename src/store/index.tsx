@@ -6,6 +6,5 @@ interface RadioStore {
 
 export const useRadioStore = create<RadioStore>((set) => ({
     stations: null,
-
 }))
 
