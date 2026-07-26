@@ -2,7 +2,6 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme, View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import MiniPlayer from '@/components/miniplayer';
 import { useRadioStore } from '@/store';
@@ -25,8 +24,6 @@ export default function TabLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-
       <AppTabs />
       <View style={{ position: 'absolute', bottom: 100, left: 10, right: 10 }}>
         {selectedStationFromStore && (
