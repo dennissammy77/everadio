@@ -16,6 +16,22 @@ interface RadioStore {
     isStationSaved: (station: Station) => boolean,
 };
 
+interface RadioUser {
+    user: {
+        uid: string,
+        displayName: string | null,
+        email: string | null,
+        photoURL: string | null,
+        country: string | null,
+        countryCode: string | null,
+        gender: string | null,
+        tags: string[] | null,
+
+    } | null,
+    updateUser: (user: RadioUser) => void,
+    clearUser: () => void,
+}
+
 export const useRadioStore = create<RadioStore>()(
     persist(
         (set, get) => ({
@@ -36,3 +52,19 @@ export const useRadioStore = create<RadioStore>()(
         } as PersistOptions<RadioStore>
     )
 );
+
+export const useRadioUserStore = create<RadioUser>()(
+    persist(
+        (set, get) => ({
+            user: null as RadioUser | null,
+            updateUser: (user: RadioUser) => set({ user }),
+            clearUser: () => set({ user: null }),
+        }),
+        {
+            name: 'radio-user-storage',
+            storage: createJSONStorage(() => AsyncStorage),
+        } as PersistOptions<RadioUser>
+    )
+);
+
+
