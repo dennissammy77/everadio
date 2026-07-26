@@ -11,6 +11,7 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
     const addSavedStation = useRadioStore(state => state.addSavedStation);
     const removeSavedStation = useRadioStore(state => state.removeSavedStation);
     const isStationSavedFromStore = useRadioStore(state => state.isStationSaved);
+    const setSelectedStationFromStore = useRadioStore(state => state.setSelectedStation);
     const [isSaved, setIsSaved] = useState(isStationSavedFromStore(station));
     const status = useAudioPlayerStatus(audio);
     console.log('status: ', status.playing)
@@ -39,7 +40,14 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
 
     const handlePlay = async () => {
         setIsPlaying(!isPlaying);
-    }
+    };
+
+    const handleStop = async () => {
+        setIsPlaying(false);
+        audio.pause();
+        audio.setActiveForLockScreen(false);
+        setSelectedStationFromStore(null);
+    };
 
     const handleSaveOrRemoveStation = async () => {
         if (isSaved) {
@@ -70,7 +78,7 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
                     {isPlaying ? <Ionicons name="pause" size={24} color="white" /> : <Ionicons name="play" size={24} color="white" />}
                 </TouchableOpacity>
                 <TouchableOpacity
-                    onPress={handlePlay}
+                    onPress={handleStop}
                     style={{ justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.2)', borderRadius: 10, padding: 5, width: 36, height: 36 }}
                 >
                     <Ionicons name="stop" size={24} color="white" />
