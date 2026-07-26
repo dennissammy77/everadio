@@ -1,4 +1,3 @@
-import MiniPlayer from "@/components/miniplayer";
 import apiClient from "@/constants/apiClient";
 import { Station } from "@/constants/types";
 import { useRadioStore } from "@/store";
@@ -51,12 +50,6 @@ export default function Stations() {
         )}
         keyExtractor={(item) => item.stationuuid}
       />
-
-      {/* Mini Player */}
-
-      {selectedStationFromStore && (
-        <MiniPlayer station={selectedStationFromStore} isPlaying={isPlayingFromStore} setIsPlaying={setIsPlayingFromStore} />
-      )}
     </SafeAreaView>
   )
 };

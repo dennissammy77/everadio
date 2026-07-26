@@ -12,8 +12,10 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
     const removeSavedStation = useRadioStore(state => state.removeSavedStation);
     const isStationSavedFromStore = useRadioStore(state => state.isStationSaved);
     const [isSaved, setIsSaved] = useState(isStationSavedFromStore(station));
+    console.log('station: ', station.name, isSaved, isStationSavedFromStore(station))
 
     useEffect(() => {
+        setIsSaved(isStationSavedFromStore(station));
         if (isPlaying) {
             audio.play();
         } else {
@@ -24,8 +26,6 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
     const handlePlay = async () => {
         setIsPlaying(!isPlaying);
     }
-
-
 
     const handleSaveOrRemoveStation = async () => {
         if (isSaved) {
@@ -40,7 +40,7 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
     };
 
     return (
-        <View style={{ position: 'absolute', height: 100, bottom: 40, left: 10, right: 10, backgroundColor: 'black', padding: 20, borderRadius: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+        <View style={{ height: 100, backgroundColor: 'black', padding: 20, borderRadius: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
             <Image source={{ uri: station?.favicon }} style={{ width: 50, height: 50 }} />
             <View style={{ flex: 1 }}>
                 <Text style={{ color: 'white' }}>{station?.name}</Text>
