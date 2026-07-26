@@ -1,7 +1,7 @@
 import { Station } from "@/constants/types";
 import { useRadioStore } from "@/store";
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useAudioPlayer } from "expo-audio";
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { Toast } from 'toastify-react-native';
@@ -12,14 +12,28 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
     const removeSavedStation = useRadioStore(state => state.removeSavedStation);
     const isStationSavedFromStore = useRadioStore(state => state.isStationSaved);
     const [isSaved, setIsSaved] = useState(isStationSavedFromStore(station));
-    console.log('station: ', station.name, isSaved, isStationSavedFromStore(station))
+    const status = useAudioPlayerStatus(audio);
+    console.log('status: ', status.playing)
+    console.log('station: ', JSON.stringify(station, null, 2), isSaved, isStationSavedFromStore(station))
 
     useEffect(() => {
         setIsSaved(isStationSavedFromStore(station));
         if (isPlaying) {
             audio.play();
+            setAudioModeAsync({
+                playsInSilentMode: true,
+                shouldPlayInBackground: true,
+                interruptionMode: 'doNotMix',
+            });
+            audio.setActiveForLockScreen(true, {
+                title: station.name || 'Eve Radio',
+                artist: station.tags || 'Radio',
+                albumTitle: station.country || 'Radio',
+                artworkUrl: station?.favicon || null,
+            });
         } else {
             audio.pause();
+            audio.setActiveForLockScreen(false);
         }
     }, [station?.url_resolved, isPlaying]);
 
@@ -44,8 +58,8 @@ export default function MiniPlayer({ station, isPlaying, setIsPlaying }: { stati
             <Image source={{ uri: station?.favicon }} style={{ width: 50, height: 50 }} />
             <View style={{ flex: 1 }}>
                 <Text style={{ color: 'white' }}>{station?.name}</Text>
-                <Text style={{ color: 'white', fontSize: 12 }} numberOfLines={1}>{station?.tags}</Text>
-                {isPlaying && <Text style={{ color: 'white', fontSize: 12 }}>Playing...</Text>}
+                <Text style={{ color: 'white', fontSize: 12 }} numberOfLines={1}>{station?.tags || "-"}</Text>
+                <Text style={{ color: 'white', fontSize: 12 }} numberOfLines={1}>{station?.country}</Text>
             </View>
             <TouchableOpacity
                 onPress={handlePlay}
