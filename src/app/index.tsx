@@ -10,8 +10,6 @@ export default function Stations() {
   const [isLoading, setIsLoading] = useState(false);
 
   const stationsFromStore = useRadioStore(state => state.stations)
-  const setStationsToStore = useRadioStore(state => state.setStations);
-  const selectedStationFromStore = useRadioStore(state => state.selectedStation)
   const setSelectedStationFromStore = useRadioStore(state => state.setSelectedStation);
   const isPlayingFromStore = useRadioStore(state => state.isPlaying);
   const setIsPlayingFromStore = useRadioStore(state => state.setIsPlaying);
